@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy 1st Anniversary Sayangku ❤️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --rose:  #c0396b;
+      --blush: #f7cad0;
+      --cream: #fff8f0;
+      --gold:  #c9a84c;
+      --text:  #3a2a2a;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: #1a0a0f;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Lato', sans-serif;
+      overflow: hidden;
+    }
+
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at 30% 40%, #3d0d23 0%, #1a0a0f 60%);
+      z-index: 0;
+    }
+
+    /* ── PETALS ── */
+    .petal {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      animation: petalFall linear infinite;
+      opacity: 0;
+    }
+    .petal svg { width: 100%; height: 100%; }
+    @keyframes petalFall {
+      0%   { transform: translateY(-60px) rotate(0deg);   opacity: 0; }
+      10%  { opacity: 0.7; }
+      90%  { opacity: 0.5; }
+      100% { transform: translateY(110vh) rotate(540deg); opacity: 0; }
+    }
+
+    /* ── STAGE ── */
+    #stage {
+      position: relative;
+      z-index: 10;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* ── SHARED ANIMATIONS ── */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.75); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes textReveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.55; }
+      50%       { opacity: 1; }
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: translate(-50%,-50%) scale(1); }
+      50%       { transform: translate(-50%,-50%) scale(1.18); }
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================================================================
+       SCENE 0 — ENVELOPE
+       Amplop menggunakan ukuran tetap (320×220) dan di-scale dengan
+       CSS transform agar tidak pernah patah di layar kecil.
+    ================================================================ */
+    #scene-envelope {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      animation: fadeInUp 1.2s ease both;
+    }
+
+    .intro-text {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--blush);
+      font-size: clamp(0.85rem, 2.5vw, 1.25rem);
+      letter-spacing: 0.04em;
+      text-align: center;
+      padding: 0 24px;
+      animation: pulse 3s ease-in-out infinite;
+      max-width: 360px;
+    }
+
+    /*
+      Wrapper yang akan di-scale. Ukuran asli amplop TIDAK berubah.
+      Hanya wrapper-nya yang menyusut via transform: scale().
+    */
+    .envelope-scale-wrapper {
+      /* Ukuran tepat sama dengan amplop agar tidak ada white space */
+      width: 320px;
+      height: 220px;
+      /* Scaling dipasang via JS berdasarkan viewport */
+      transform-origin: center center;
+    }
+
+    /* Amplop — dimensi TIDAK berubah */
+    .envelope-3d {
+      width: 320px;
+      height: 220px;
+      position: relative;
+      cursor: pointer;
+      filter: drop-shadow(0 20px 40px rgba(192,57,107,0.4));
+      transition: filter 0.3s, transform 0.3s;
+    }
+    .envelope-3d:hover {
+      filter: drop-shadow(0 26px 52px rgba(192,57,107,0.7));
+      transform: translateY(-4px);
+    }
+
+    .env-body {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, #fff0f3 0%, #ffe0e9 100%);
+      border-radius: 4px 4px 12px 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    .env-body::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 50%;
+      background: linear-gradient(0deg, #ffd6e0 0%, transparent 100%);
+      border-radius: 0 0 12px 12px;
+    }
+
+    .env-flap-left {
+      position: absolute; bottom: 0; left: 0;
+      width: 0; height: 0;
+      border-bottom: 220px solid #fbc8d4;
+      border-right: 160px solid transparent;
+    }
+    .env-flap-right {
+      position: absolute; bottom: 0; right: 0;
+      width: 0; height: 0;
+      border-bottom: 220px solid #f9b8c6;
+      border-left: 160px solid transparent;
+    }
+    .env-flap-top {
+      position: absolute;
+      top: 0; left: 0;
+      width: 320px; height: 0;
+      border-left: 160px solid transparent;
+      border-right: 160px solid transparent;
+      border-top: 130px solid #fce4ec;
+      transform-origin: top center;
+      /* step 1: flap membuka dalam 0.7s */
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 5;
+    }
+    .envelope-3d.opened .env-flap-top {
+      transform: rotateX(180deg);
+    }
+
+    .env-seal {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      z-index: 6;
+      font-size: 2.2rem;
+      /* seal hilang cepat saat klik */
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      filter: drop-shadow(0 2px 8px rgba(192,57,107,0.6));
+      animation: heartbeat 1.5s ease-in-out infinite;
+    }
+    .envelope-3d.opened .env-seal {
+      opacity: 0;
+      transform: translate(-50%,-50%) scale(0);
+    }
+
+    .env-line {
+      position: absolute;
+      top: 50%; left: 10%; right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #e8a0b0, transparent);
+    }
+
+    .env-card {
+      position: absolute;
+      bottom: 10px; left: 10px; right: 10px;
+      height: calc(100% - 20px);
+      background: white;
+      border-radius: 4px;
+      z-index: 3;
+      /* step 2: kertas naik — delay 0.75s (setelah flap terbuka) */
+      transition: transform 0.85s cubic-bezier(0.34, 1.4, 0.64, 1) 0.75s;
+    }
+    .envelope-3d.opened .env-card {
+      transform: translateY(-220px);
+    }
+
+    .hint {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: rgba(247,202,208,0.65);
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+    }
+
+    /* ================================================================
+       SCENE 1 — LETTER / BOOK
+    ================================================================ */
+    #scene-letter {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      padding: 16px;
+      animation: fadeInScale 0.9s cubic-bezier(0.34, 1.3, 0.64, 1) both;
+    }
+
+    .book {
+      width: min(660px, 96vw);
+      max-height: 94vh;
+      background: var(--cream);
+      border-radius: 4px 12px 12px 4px;
+      box-shadow:
+        -6px  0 0 #e8d0b0,
+        -12px 0 0 #c9a884,
+        0 20px 60px rgba(0,0,0,0.55),
+        0 40px 100px rgba(0,0,0,0.3);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .book::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 16px; height: 100%;
+      background: linear-gradient(90deg, #a07040, #c9a884, #a07040);
+      z-index: 2;
+    }
+    .book::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        0deg, transparent, transparent 27px, rgba(200,180,160,0.08) 28px
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .book-header {
+      padding: 28px 32px 16px 44px;
+      border-bottom: 1px solid rgba(200,170,140,0.3);
+      position: relative;
+      z-index: 3;
+    }
+    .book-date {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .book-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.2rem, 3.5vw, 2rem);
+      color: var(--rose);
+      line-height: 1.2;
+    }
+    .book-title span {
+      display: block;
+      font-style: italic;
+      font-size: 0.58em;
+      color: var(--text);
+      opacity: 0.65;
+      margin-top: 4px;
+    }
+    .book-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .book-divider hr { flex: 1; border: none; border-top: 1px solid #e0c8b8; }
+    .book-divider span { color: var(--rose); }
+
+    .book-body {
+      padding: 20px 32px 24px 44px;
+      overflow-y: auto;
+      flex: 1;
+      position: relative;
+      z-index: 3;
+    }
+    .book-body::-webkit-scrollbar { width: 4px; }
+    .book-body::-webkit-scrollbar-thumb { background: #e0c0c0; border-radius: 2px; }
+
+    .letter-para {
+      font-weight: 300;
+      font-size: clamp(0.85rem, 2vw, 1rem);
+      color: var(--text);
+      line-height: 1.9;
+      margin-bottom: 15px;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: textReveal 0.7s ease forwards;
+    }
+    .letter-para:nth-child(1) { animation-delay: 0.15s; }
+    .letter-para:nth-child(2) { animation-delay: 0.4s;  }
+    .letter-para:nth-child(3) { animation-delay: 0.65s; }
+    .letter-para:nth-child(5) { animation-delay: 0.9s;  }
+    .letter-para strong { color: var(--rose); font-weight: 400; font-style: italic; }
+
+    .letter-quote {
+      margin: 16px 0;
+      padding: 13px 16px;
+      border-left: 3px solid var(--rose);
+      background: rgba(255,200,210,0.1);
+      border-radius: 0 6px 6px 0;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: #7a3a50;
+      font-size: clamp(0.88rem, 1.8vw, 1.02rem);
+      opacity: 0;
+      animation: textReveal 0.7s 1.4s ease forwards;
+    }
+    .letter-sign {
+      margin-top: 22px;
+      text-align: right;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--rose);
+      font-size: 1.1rem;
+      opacity: 0;
+      animation: textReveal 0.7s 1.7s ease forwards;
+    }
+    .letter-sign small {
+      display: block;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.7rem;
+      color: #aaa;
+      font-style: normal;
+      margin-top: 4px;
+    }
+
+    .book-footer {
+      padding: 13px 32px 16px 44px;
+      border-top: 1px solid rgba(200,170,140,0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      z-index: 3;
+    }
+    .page-num {
+      font-size: 0.7rem;
+      color: #bbb;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+    }
+    .btn-memories {
+      padding: 9px 22px;
+      background: linear-gradient(135deg, var(--rose), #e05585);
+      color: white;
+      border: none;
+      border-radius: 30px;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 0.86rem;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      box-shadow: 0 4px 20px rgba(192,57,107,0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+      opacity: 0;
+      animation: textReveal 0.7s 2s ease forwards;
+      white-space: nowrap;
+    }
+    .btn-memories:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(192,57,107,0.6);
+    }
+
+    /* ================================================================
+       SCENE 2 — TIMELINE
+    ================================================================ */
+    #scene-moments {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      padding: 16px 14px 12px;
+      animation: fadeInUp 0.7s ease both;
+    }
+
+    .moments-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.1rem, 3vw, 1.7rem);
+      color: var(--blush);
+      text-align: center;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+      margin-bottom: 3px;
+    }
+    .moments-title em { color: var(--gold); font-style: italic; }
+
+    .scroll-hint {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 0.72rem;
+      color: rgba(247,202,208,0.4);
+      letter-spacing: 0.1em;
+      flex-shrink: 0;
+      margin-bottom: 10px;
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    .timeline-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      width: 100%;
+      max-width: 680px;
+      padding: 4px 6px 16px;
+      scroll-behavior: smooth;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 4%, black 93%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, black 4%, black 93%, transparent 100%);
+    }
+    .timeline-scroll::-webkit-scrollbar { width: 3px; }
+    .timeline-scroll::-webkit-scrollbar-thumb { background: rgba(192,57,107,0.4); border-radius: 3px; }
+
+    /* vertical line */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding: 6px 0;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0; bottom: 0;
+      width: 1px;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(192,57,107,0.55) 6%,
+        rgba(192,57,107,0.55) 94%,
+        transparent 100%
+      );
+    }
+
+    /* each row */
+    .tl-item {
+      display: grid;
+      grid-template-columns: 1fr 48px 1fr;
+      align-items: center;
+      padding: 12px 0;
+      opacity: 0;
+      animation: slideIn 0.55s ease forwards;
+    }
+    .tl-item:nth-child(1) { animation-delay: 0.1s;  }
+    .tl-item:nth-child(2) { animation-delay: 0.25s; }
+    .tl-item:nth-child(3) { animation-delay: 0.4s;  }
+    .tl-item:nth-child(4) { animation-delay: 0.55s; }
+    .tl-item:nth-child(5) { animation-delay: 0.7s;  }
+
+    /* odd  → text col-1, dot col-2, photo col-3 */
+    .tl-item:nth-child(odd)  .tl-text-col  { grid-column: 1; }
+    .tl-item:nth-child(odd)  .tl-dot-col   { grid-column: 2; }
+    .tl-item:nth-child(odd)  .tl-photo-col { grid-column: 3; }
+    /* even → photo col-1, dot col-2, text col-3 */
+    .tl-item:nth-child(even) .tl-photo-col { grid-column: 1; }
+    .tl-item:nth-child(even) .tl-dot-col   { grid-column: 2; }
+    .tl-item:nth-child(even) .tl-text-col  { grid-column: 3; }
+
+    /* dot */
+    .tl-dot-col {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 2px;
+    }
+    .tl-dot {
+      width: 36px;
+      height: 36px;
+      background: var(--rose);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 4px rgba(192,57,107,0.2), 0 0 16px rgba(192,57,107,0.45);
+      z-index: 2;
+    }
+
+    /* text card */
+    .tl-card {
+      background: rgba(255,255,255,0.07);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,200,210,0.15);
+      padding: 11px 13px;
+      margin: 0 4px;
+    }
+    .tl-item:nth-child(odd)  .tl-card { border-radius: 0 10px 10px 10px; }
+    .tl-item:nth-child(even) .tl-card { border-radius: 10px 0 10px 10px; text-align: right; }
+
+    .tl-date {
+      font-size: 0.64rem;
+      color: var(--gold);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .tl-text-content {
+      color: rgba(255,238,245,0.92);
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    /* photo */
+    .tl-photo {
+      margin: 0 4px;
+      border-radius: 10px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      position: relative;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(247,202,208,0.12);
+    }
+    .tl-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+    .tl-photo:hover img { transform: scale(1.05); }
+
+    .tl-item:nth-child(odd)  .tl-photo { border-radius: 0 10px 10px 10px; }
+    .tl-item:nth-child(even) .tl-photo { border-radius: 10px 0 10px 10px; }
+
+    /* placeholder when no image */
+    .tl-photo.empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border-style: dashed;
+    }
+    .tl-photo.empty::before { content: '🖼️'; font-size: 1.4rem; opacity: 0.35; }
+    .tl-photo.empty::after {
+      content: 'foto belum tersedia';
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 0.62rem;
+      color: rgba(247,202,208,0.3);
+      letter-spacing: 0.06em;
+    }
+
+    /* footer */
+    .scene-moments-footer {
+      flex-shrink: 0;
+      padding-top: 10px;
+      display: flex;
+      justify-content: center;
+    }
+    .btn-back {
+      padding: 9px 24px;
+      background: transparent;
+      color: var(--blush);
+      border: 1px solid rgba(247,202,208,0.35);
+      border-radius: 30px;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .btn-back:hover { background: rgba(247,202,208,0.08); border-color: var(--blush); }
+
+    /* ── PHOTO SIZE OVERRIDE ── */
+    #photo-2 img {
+      object-fit: contain;   /* tampilkan seluruh gambar tanpa crop */
+      padding: 5%; 
+      height: 150%;         /* ← naikkan % untuk lebih kecil, turunkan untuk lebih besar */
+    }
+
+    /* ── CONFETTI ── */
+    .confetti-piece {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      animation: confettiFall 2.5s ease-in forwards;
+    }
+    @keyframes confettiFall {
+      0%   { opacity: 1; transform: translateY(0) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(80vh) rotate(720deg); }
+    }
+
+    /* ================================================================
+       RESPONSIVE — MOBILE ≤ 540px
+       Hanya scene 1 & 2 yang berubah. Scene 0 (amplop) di-scale via JS.
+    ================================================================ */
+    @media (max-width: 540px) {
+      /* Book */
+      .book-header { padding: 22px 18px 14px 36px; }
+      .book-body   { padding: 16px 18px 20px 36px; }
+      .book-footer { padding: 11px 18px 14px 36px; }
+      .book::before { width: 12px; }
+
+      /* Timeline — single column */
+      .timeline::before { left: 18px; transform: none; }
+
+      .tl-item {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 0 10px 50px;
+        position: relative;
+      }
+      /* force column order for both odd and even */
+      .tl-item:nth-child(odd),
+      .tl-item:nth-child(even) { display: flex; flex-direction: column; }
+
+      .tl-dot-col {
+        position: absolute;
+        left: 0;
+        top: 14px;
+        padding: 0;
+      }
+      .tl-text-col, .tl-photo-col { width: 100%; }
+
+      /* reset all grid-column overrides */
+      .tl-item:nth-child(odd)  .tl-text-col,
+      .tl-item:nth-child(even) .tl-text-col,
+      .tl-item:nth-child(odd)  .tl-photo-col,
+      .tl-item:nth-child(even) .tl-photo-col { grid-column: unset; }
+
+      /* reset border-radius corner */
+      .tl-item:nth-child(odd)  .tl-card,
+      .tl-item:nth-child(even) .tl-card { border-radius: 10px; text-align: left; margin: 0; }
+      .tl-item:nth-child(odd)  .tl-photo,
+      .tl-item:nth-child(even) .tl-photo { border-radius: 10px; margin: 0; aspect-ratio: 16/9; }
+    }
+
+    /* TABLET 541–768 */
+    @media (min-width: 541px) and (max-width: 768px) {
+      .timeline-scroll { max-width: 540px; }
+      .tl-text-content { font-size: 0.78rem; }
+      .tl-card { padding: 9px 11px; }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-canvas"></div>
+
+<div id="stage">
+
+  <!-- ══════════════════════════
+       SCENE 0 — ENVELOPE
+  ══════════════════════════ -->
+  <div id="scene-envelope">
+    <p class="intro-text">Untuk kamu, satu tahun yang luar biasa dan penuh tantangan…</p>
+
+    <!--
+      Wrapper ini yang akan di-scale oleh JS.
+      Amplop di dalamnya TIDAK berubah ukurannya sama sekali.
+    -->
+    <div class="envelope-scale-wrapper" id="envScaleWrap">
+      <div class="envelope-3d" id="envWrap">
+        <div class="env-body">
+          <div class="env-line"></div>
+          <div class="env-flap-left"></div>
+          <div class="env-flap-right"></div>
+          <div class="env-card"></div>
+        </div>
+        <div class="env-flap-top"></div>
+        <div class="env-seal">❤️</div>
+      </div>
+    </div>
+
+    <p class="hint">✦ sentuh amplop untuk membuka ✦</p>
+  </div>
+
+  <!-- ══════════════════════════
+       SCENE 1 — LETTER
+  ══════════════════════════ -->
+  <div id="scene-letter">
+    <div class="book">
+      <div class="book-header">
+        <div class="book-date">1 Maret 2025 – 1 Maret 2026</div>
+        <h1 class="book-title">
+          Happy 1st Anniversary
+          <span>— dengan sepenuh dari jojo, untukmu cianku 💖 —</span>
+        </h1>
+        <div class="book-divider"><hr><span>🌹</span><hr></div>
+      </div>
+      <div class="book-body">
+        <p class="letter-para">
+          Monica, sayangku yang cantik dan manis, hari ini tepat <strong>satu tahun</strong> kita melewati
+          segalanya bersama. Satu tahun yang penuh tawa, pelukan hangat, momen-momen kecil yang menjadi
+          kenangan terindah, gak lupa juga rintangan yang kita lewati bersama.
+        </p>
+        <p class="letter-para">
+          Kamu hadir dalam hidupku seperti cahaya sore yang jatuh pelan — tidak mencolok, tapi
+          <strong>begitu menghangatkan setiap sudut</strong> yang sempat dingin.
+          Terima kasih karena kamu selalu ada, bahkan di hari-hari yang terasa berat.
+        </p>
+        <p class="letter-para">
+          Setiap percakapan panjang di malam bahkan pagi harinya, setiap perjalanan singkat yang
+          kita kenang panjang, setiap tawa kecil yang kamu sembunyikan di balik senyummu —
+          itu semua adalah <strong>duniaku</strong>.
+        </p>
+        <div class="letter-quote">
+          "Cinta bukan soal sempurna. Tetapi ini adalah soal menemukan seseorang yang membuat
+          ketidaksempurnaan terasa indah dan saling melengkapi ketidaksempurnaan itu."
+        </div>
+        <p class="letter-para">
+          Satu tahun adalah awal. Aku ingin bertumbuh bersamamu, merayakan lebih banyak ulang tahun
+          bersama, dan menciptakan lebih banyak bab cerita yang layak untuk diingat hingga kita tua.
+        </p>
+        <div class="letter-sign">
+          Dengan cinta yang tak berkurang,
+          <small>untukmu, selalu cianku · 1 Maret 2026</small>
+        </div>
+      </div>
+      <div class="book-footer">
+        <span class="page-num">hal. 1 dari banyak</span>
+        <button class="btn-memories" onclick="showMoments()">✦ Kenangan Kita →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════
+       SCENE 2 — TIMELINE
+  ══════════════════════════ -->
+  <div id="scene-moments">
+    <h2 class="moments-title">Jejak Langkah Kita, <em>Sayang</em></h2>
+    <p class="scroll-hint">✦ geser ke bawah untuk melihat semua kenangan ✦</p>
+
+    <div class="timeline-scroll">
+      <div class="timeline">
+
+        <!--
+        ╔══════════════════════════════════════════════╗
+        ║  PANDUAN GANTI GAMBAR (admin)                ║
+        ║  Ganti nilai src="..." pada setiap <img>.    ║
+        ║  Contoh: src="foto/cermin.jpg"               ║
+        ║  Jika file tidak ada → placeholder otomatis. ║
+        ╚══════════════════════════════════════════════╝
+        -->
+
+        <!-- ITEM 1 — teks kiri, foto kanan -->
+        <div class="tl-item">
+          <div class="tl-text-col">
+            <div class="tl-card">
+              <div class="tl-date">1 Maret 2025</div>
+              <div class="tl-text-content">
+                Hari itu kita memutuskan untuk berjalan bersama — awal dari segalanya,
+                walaupun dengan sedikit paksaan dan kebarbaran wkwk. 🌱
+              </div>
+            </div>
+          </div>
+          <div class="tl-dot-col"><div class="tl-dot">🌱</div></div>
+          <div class="tl-photo-col">
+            <div class="tl-photo" id="photo-1"></div>
+          </div>
+        </div>
+
+        <!-- ITEM 2 — foto kiri, teks kanan -->
+        <div class="tl-item">
+          <div class="tl-text-col">
+            <div class="tl-card">
+              <div class="tl-date">Bulan Pertama</div>
+              <div class="tl-text-content">
+                Kuningan depan KFC menjadi saksi betapa kita mulai saling mengenal dan becanda
+                gurau sambil makan nasi goreng, dan kita lebih sering jogging wkwk. 🍝🍛
+              </div>
+            </div>
+          </div>
+          <div class="tl-dot-col"><div class="tl-dot">☕</div></div>
+          <div class="tl-photo-col">
+            <div class="tl-photo" id="photo-2"></div>
+          </div>
+        </div>
+
+        <!-- ITEM 3 — teks kiri, foto kanan -->
+        <div class="tl-item">
+          <div class="tl-text-col">
+            <div class="tl-card">
+              <div class="tl-date">Pertengahan Tahun</div>
+              <div class="tl-text-content">
+                Kita menghadapi tantangan yang begitu berat, masa lalu yang buruk
+                memang menimbulkan trauma. 💪
+              </div>
+            </div>
+          </div>
+          <div class="tl-dot-col"><div class="tl-dot">💪</div></div>
+          <div class="tl-photo-col">
+            <div class="tl-photo" id="photo-3"></div>
+          </div>
+        </div>
+
+        <!-- ITEM 4 — foto kiri, teks kanan -->
+        <div class="tl-item">
+          <div class="tl-text-col">
+            <div class="tl-card">
+              <div class="tl-date">Momen Tak Terlupakan</div>
+              <div class="tl-text-content">
+                Saat kita hanya duduk diam dan saling bertukar pikiran tentang
+                masa lalu dan masa depan. 🌅
+              </div>
+            </div>
+          </div>
+          <div class="tl-dot-col"><div class="tl-dot">🌅</div></div>
+          <div class="tl-photo-col">
+            <div class="tl-photo" id="photo-4"></div>
+          </div>
+        </div>
+
+        <!-- ITEM 5 — teks kiri, foto kanan -->
+        <div class="tl-item">
+          <div class="tl-text-col">
+            <div class="tl-card">
+              <div class="tl-date">1 Maret 2026</div>
+              <div class="tl-text-content">
+                Genap satu tahun — dan ini baru permulaan cerita yang panjang. ❤️
+              </div>
+            </div>
+          </div>
+          <div class="tl-dot-col"><div class="tl-dot">❤️</div></div>
+          <div class="tl-photo-col">
+            <div class="tl-photo" id="photo-5"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="scene-moments-footer">
+      <button class="btn-back" onclick="backToLetter()">← Kembali ke Surat</button>
+    </div>
+  </div>
+
+</div><!-- /#stage -->
+
+<script>
+  /* ════════════════════════════════════════════════
+     ADMIN CONFIG — ganti path gambar di sini saja
+  ════════════════════════════════════════════════ */
+  const PHOTOS = {
+    'photo-1': 'cermin.jpeg',
+    'photo-2': 'jogging.jpeg',
+    'photo-3': 'last.jpeg',
+    'photo-4': 'janji.jpeg',
+    'photo-5': 'final.jpeg',
+  };
+
+  /* inject gambar ke setiap slot */
+  Object.entries(PHOTOS).forEach(([id, src]) => {
+    const slot = document.getElementById(id);
+    if (!slot) return;
+    if (!src) { slot.classList.add('empty'); return; }
+    const img = document.createElement('img');
+    img.alt = id;
+    img.src = src;
+    img.onerror = () => {
+      slot.innerHTML = '';
+      slot.classList.add('empty');
+    };
+    slot.appendChild(img);
+  });
+
+  /* ════════════════════════════════════════════════
+     ENVELOPE SCALE — jaga bentuk amplop di mobile
+     Amplop 320×220 di-scale agar muat di layar kecil
+     tanpa mengubah HTML/CSS amplop sama sekali.
+  ════════════════════════════════════════════════ */
+  const ENV_W = 320;
+  const ENV_H = 220;
+
+  function scaleEnvelope() {
+    const wrapper = document.getElementById('envScaleWrap');
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    /* tersedia ~90% lebar dan ~55% tinggi untuk amplop + teks */
+    const maxW = vw * 0.88;
+    const maxH = vh * 0.52;
+    const scale = Math.min(maxW / ENV_W, maxH / ENV_H, 1); /* tidak boleh > 1 */
+    wrapper.style.transform = `scale(${scale})`;
+    /* sesuaikan ukuran wrapper agar tidak ada dead space */
+    wrapper.style.width  = ENV_W + 'px';
+    wrapper.style.height = ENV_H + 'px';
+  }
+  scaleEnvelope();
+  window.addEventListener('resize', scaleEnvelope);
+
+  /* ════════════════════════════════════════════════
+     SCENE SWITCHER
+  ════════════════════════════════════════════════ */
+  function showScene(id) {
+    ['scene-envelope','scene-letter','scene-moments'].forEach(s => {
+      document.getElementById(s).style.display = 'none';
+    });
+    document.getElementById(id).style.display = 'flex';
+  }
+  function showMoments()  { showScene('scene-moments'); }
+  function backToLetter() { showScene('scene-letter');  }
+
+  /* ════════════════════════════════════════════════
+     ENVELOPE CLICK
+  ════════════════════════════════════════════════ */
+  let opened = false;
+  document.getElementById('envWrap').addEventListener('click', () => {
+    if (opened) return;
+    opened = true;
+    document.getElementById('envWrap').classList.add('opened');
+    confettiBurst();
+    /* flap: 0.7s → delay kertas: 0.75s → kertas naik: 0.85s
+       total ≈ 1.6s sebelum pindah scene */
+    setTimeout(() => showScene('scene-letter'), 1650);
+  });
+
+  /* ════════════════════════════════════════════════
+     CONFETTI
+  ════════════════════════════════════════════════ */
+  const cColors = ['#ff6b9d','#ffd700','#ff8c42','#c0392b','#9b59b6','#3498db','#2ecc71'];
+  function confettiBurst() {
+    const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+    for (let i = 0; i < 100; i++) {
+      const p = document.createElement('div');
+      const a = Math.random() * Math.PI * 2;
+      const s = 130 + Math.random() * 210;
+      p.className = 'confetti-piece';
+      p.style.cssText = `
+        left:${cx+Math.cos(a)*40}px; top:${cy+Math.sin(a)*40}px;
+        width:${5+Math.random()*7}px; height:${5+Math.random()*7}px;
+        background:${cColors[Math.floor(Math.random()*cColors.length)]};
+        border-radius:${Math.random()>.5?'50%':'2px'};
+        transform:translate(${Math.cos(a)*s}px,${Math.sin(a)*s}px);
+        animation-duration:${1.5+Math.random()}s;
+        animation-delay:${Math.random()*.3}s;
+      `;
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 3000);
+    }
+  }
+
+  /* ════════════════════════════════════════════════
+     PETALS
+  ════════════════════════════════════════════════ */
+  const petalColors = ['#ffc0cb','#ffb6c1','#ff69b4','#fff0f3','#ffd6e0'];
+  const petalSVGs   = [
+    `<svg viewBox="0 0 24 28"><ellipse cx="12" cy="14" rx="9"  ry="13" fill="currentColor"/></svg>`,
+    `<svg viewBox="0 0 20 26"><ellipse cx="10" cy="13" rx="7"  ry="12" fill="currentColor"/></svg>`,
+  ];
+  function spawnPetal() {
+    const el   = document.createElement('div');
+    const size = 10 + Math.random() * 16;
+    el.className = 'petal';
+    el.style.cssText = `
+      left:${Math.random()*105-5}vw;
+      width:${size}px; height:${size*1.3}px;
+      color:${petalColors[Math.floor(Math.random()*petalColors.length)]};
+      animation-duration:${4+Math.random()*5}s;
+      animation-delay:${Math.random()*2}s;
+    `;
+    el.innerHTML = petalSVGs[Math.floor(Math.random()*petalSVGs.length)];
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 11000);
+  }
+  setInterval(spawnPetal, 350);
+
+  /* ════════════════════════════════════════════════
+     CURSOR TRAIL
+  ════════════════════════════════════════════════ */
+  document.addEventListener('mousemove', e => {
+    if (Math.random() > 0.55) return;
+    const t = document.createElement('div');
+    t.style.cssText = `
+      position:fixed;pointer-events:none;z-index:999;
+      left:${e.clientX-6}px;top:${e.clientY-6}px;
+      font-size:${10+Math.random()*8}px;
+      transition:opacity .8s,transform .8s;
+    `;
+    t.textContent = Math.random()>.5 ? '❤️' : '🌸';
+    document.body.appendChild(t);
+    requestAnimationFrame(() => {
+      t.style.opacity   = '0';
+      t.style.transform = 'scale(0) translateY(-20px)';
+    });
+    setTimeout(() => t.remove(), 800);
+  });
+</script>
+</body>
+</html>
